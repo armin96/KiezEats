@@ -1,7 +1,7 @@
 # KiezEats — Real-Time Food Delivery & Courier Dispatch Platform
 
 <p align="center">
-  <img src="./docs/kiezeats-banner.jpg" alt="KiezEats Web & Mobile Platform Showcase" width="100%" />
+  <img src="./docs/kiezeats-showcase.jpg" alt="KiezEats Web & Mobile Platform Showcase" width="100%" />
 </p>
 
 <p align="center">
