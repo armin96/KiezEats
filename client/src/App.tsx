@@ -71,7 +71,7 @@ export default function App() {
 
   const [cart, setCart] = useState<CartItem[]>([]);
   const [showCart, setShowCart] = useState(false);
-  const [showAuth, setShowAuth] = useState(false);
+  const [authModalRole, setAuthModalRole] = useState<'customer' | 'merchant' | null>(null);
   const [showOrdersList, setShowOrdersList] = useState(false);
   const [showMerchant, setShowMerchant] = useState(false);
 
@@ -157,7 +157,7 @@ export default function App() {
     e.preventDefault();
     if (!selectedRest) return;
     if (!user) {
-      setShowAuth(true);
+      setAuthModalRole('customer');
       return;
     }
     try {
@@ -175,7 +175,7 @@ export default function App() {
   async function handleToggleFavorite(e: React.MouseEvent, restId: number) {
     e.stopPropagation();
     if (!user) {
-      setShowAuth(true);
+      setAuthModalRole('customer');
       return;
     }
     const res = await api.toggleFavorite(restId);
@@ -227,7 +227,7 @@ export default function App() {
     notes: string;
   }) {
     if (!user) {
-      setShowAuth(true);
+      setAuthModalRole('customer');
       return;
     }
     if (cart.length === 0) return;
@@ -366,15 +366,16 @@ export default function App() {
           </div>
 
           <div className="flex items-center gap-2">
-            {user?.role === 'merchant' && (
-              <button
-                onClick={() => setShowMerchant(true)}
-                className="flex items-center gap-1.5 rounded-full bg-stone-900 px-3.5 py-2 text-xs font-bold text-white hover:bg-stone-800"
-              >
-                <Store className="h-3.5 w-3.5 text-orange-400" />
-                Partner Ops
-              </button>
-            )}
+            <button
+              onClick={() => {
+                if (user?.role === 'merchant') setShowMerchant(true);
+                else setAuthModalRole('merchant');
+              }}
+              className="hidden items-center gap-1.5 rounded-full border border-stone-200 bg-white px-3.5 py-2 text-xs font-bold text-stone-800 hover:border-orange-400 sm:flex"
+            >
+              <Store className="h-3.5 w-3.5 text-orange-600" />
+              Partner Portal
+            </button>
 
             <motion.button
               key={cartCount}
@@ -412,7 +413,7 @@ export default function App() {
               </div>
             ) : (
               <button
-                onClick={() => setShowAuth(true)}
+                onClick={() => setAuthModalRole('customer')}
                 className="rounded-full bg-zinc-100 px-4 py-2 text-xs font-bold text-zinc-900 hover:bg-zinc-200"
               >
                 Sign in
@@ -835,14 +836,14 @@ export default function App() {
           Cart ({cartCount})
         </button>
         <button
-          onClick={() => (user ? setShowOrdersList(true) : setShowAuth(true))}
+          onClick={() => (user ? setShowOrdersList(true) : setAuthModalRole('customer'))}
           className="flex flex-col items-center gap-0.5 text-[11px] font-bold text-zinc-600"
         >
           <Receipt className="h-5 w-5" />
           Orders
         </button>
         <button
-          onClick={() => (user ? (user.role === 'merchant' ? setShowMerchant(true) : setShowOrdersList(true)) : setShowAuth(true))}
+          onClick={() => (user ? (user.role === 'merchant' ? setShowMerchant(true) : setShowOrdersList(true)) : setAuthModalRole('customer'))}
           className="flex flex-col items-center gap-0.5 text-[11px] font-bold text-zinc-600"
         >
           <UserIcon className="h-5 w-5" />
@@ -851,13 +852,15 @@ export default function App() {
       </nav>
 
       {/* Modals */}
-      {showAuth && (
+      {authModalRole && (
         <AuthModal
-          onClose={() => setShowAuth(false)}
+          defaultRole={authModalRole}
+          onClose={() => setAuthModalRole(null)}
           onSuccess={(u) => {
             setUser(u);
-            setShowAuth(false);
+            setAuthModalRole(null);
             loadSession();
+            if (u.role === 'merchant') setShowMerchant(true);
             notify(`Welcome, ${u.name}!`);
           }}
         />
@@ -892,7 +895,9 @@ export default function App() {
         )}
       </AnimatePresence>
 
-      {showMerchant && <MerchantModal onClose={() => setShowMerchant(false)} />}
+      {showMerchant && (
+        <MerchantModal onClose={() => setShowMerchant(false)} onCatalogChanged={loadRestaurants} />
+      )}
 
       {showOrdersList && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">

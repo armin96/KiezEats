@@ -4,15 +4,16 @@ import { api, setToken } from '../api';
 import type { User } from '../types';
 
 interface AuthModalProps {
+  defaultRole?: 'customer' | 'merchant';
   onClose: () => void;
   onSuccess: (user: User) => void;
 }
 
-export function AuthModal({ onClose, onSuccess }: AuthModalProps) {
+export function AuthModal({ defaultRole = 'customer', onClose, onSuccess }: AuthModalProps) {
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [name, setName] = useState('');
-  const [email, setEmail] = useState('demo@ubereats.com');
-  const [password, setPassword] = useState('eats1234');
+  const [email, setEmail] = useState(defaultRole === 'merchant' ? 'merchant@ubereats.com' : 'demo@ubereats.com');
+  const [password, setPassword] = useState(defaultRole === 'merchant' ? 'merchant1234' : 'eats1234');
   const [address, setAddress] = useState('Friedrichstraße 110, 10117 Berlin');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);

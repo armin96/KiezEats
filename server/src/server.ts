@@ -481,6 +481,7 @@ app.post('/api/orders/:id/auto-dispatch', requireAuth, (req: AuthenticatedReques
 // ==========================================
 app.get('/api/merchant/overview', requireAuth, requireMerchant, (_req, res) => {
   const orders = db.prepare('SELECT * FROM orders ORDER BY id DESC LIMIT 30').all() as any[];
+  const restaurants = db.prepare('SELECT * FROM restaurants ORDER BY id ASC').all();
   const menuItems = db
     .prepare(
       `SELECT m.*, r.name as restaurant_name
@@ -488,7 +489,79 @@ app.get('/api/merchant/overview', requireAuth, requireMerchant, (_req, res) => {
        ORDER BY r.id ASC, m.id ASC`
     )
     .all();
-  res.json({ orders: orders.map(enrichOrder), menuItems });
+  const stats = db
+    .prepare(
+      `SELECT
+         COUNT(*) as total_orders,
+         COALESCE(SUM(total), 0) as gross_revenue,
+         SUM(CASE WHEN status NOT IN ('delivered', 'cancelled') THEN 1 ELSE 0 END) as active_orders
+       FROM orders`
+    )
+    .get();
+  res.json({ orders: orders.map(enrichOrder), restaurants, menuItems, stats });
+});
+
+app.post('/api/merchant/restaurants/:id/toggle', requireAuth, requireMerchant, (req, res) => {
+  const id = Number(req.params.id);
+  const rest = db.prepare('SELECT is_open FROM restaurants WHERE id = ?').get(id) as { is_open: number } | undefined;
+  if (!rest) {
+    res.status(404).json({ error: 'Restaurant not found' });
+    return;
+  }
+  const next = rest.is_open ? 0 : 1;
+  db.prepare('UPDATE restaurants SET is_open = ? WHERE id = ?').run(next, id);
+  res.json({ is_open: Boolean(next) });
+});
+
+app.post('/api/merchant/restaurants', requireAuth, requireMerchant, (req, res) => {
+  const { name, cuisine, category, delivery_time_min, delivery_fee, address, image_url } = req.body ?? {};
+  if (!name || !cuisine || !category) {
+    res.status(400).json({ error: 'Name, cuisine, and category are required' });
+    return;
+  }
+  const result = db
+    .prepare(
+      `INSERT INTO restaurants (name, cuisine, category, rating, review_count, delivery_time_min, delivery_fee, min_order, image_url, address, lat, lng, is_featured, is_open)
+       VALUES (?, ?, ?, 4.8, 1, ?, ?, 10, ?, ?, 52.52, 13.405, 0, 1)`
+    )
+    .run(
+      String(name).trim(),
+      String(cuisine).trim(),
+      String(category).trim(),
+      Number(delivery_time_min) || 25,
+      Number(delivery_fee) || 1.49,
+      image_url || 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=900&q=80',
+      address || 'Berlin Mitte'
+    );
+  const created = db.prepare('SELECT * FROM restaurants WHERE id = ?').get(Number(result.lastInsertRowid));
+  res.status(201).json({ restaurant: created });
+});
+
+app.post('/api/merchant/menu', requireAuth, requireMerchant, (req, res) => {
+  const { restaurantId, section, name, description, price, image_url } = req.body ?? {};
+  if (!restaurantId || !name || !price) {
+    res.status(400).json({ error: 'Restaurant, dish name, and price are required' });
+    return;
+  }
+  const result = db
+    .prepare(
+      `INSERT INTO menu_items (restaurant_id, section, name, description, price, image_url, is_popular, is_available, modifiers_json)
+       VALUES (?, ?, ?, ?, ?, ?, 0, 1, '[]')`
+    )
+    .run(
+      Number(restaurantId),
+      section || 'Mains',
+      String(name).trim(),
+      description || 'Freshly prepared in Berlin',
+      Number(price),
+      image_url || 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=500&q=80'
+    );
+  const created = db
+    .prepare(
+      `SELECT m.*, r.name as restaurant_name FROM menu_items m JOIN restaurants r ON r.id = m.restaurant_id WHERE m.id = ?`
+    )
+    .get(Number(result.lastInsertRowid));
+  res.status(201).json({ item: created });
 });
 
 app.post('/api/merchant/menu/:itemId/toggle', requireAuth, requireMerchant, (req, res) => {

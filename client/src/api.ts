@@ -89,8 +89,38 @@ export const api = {
   getMerchantOverview: () =>
     request<{
       orders: import('./types').Order[];
+      restaurants: import('./types').Restaurant[];
       menuItems: (import('./types').MenuItem & { restaurant_name: string })[];
+      stats: { total_orders: number; gross_revenue: number; active_orders: number };
     }>('/api/merchant/overview'),
+
+  toggleRestaurant: (id: number) =>
+    request<{ is_open: boolean }>(`/api/merchant/restaurants/${id}/toggle`, { method: 'POST' }),
+
+  createRestaurant: (payload: {
+    name: string;
+    cuisine: string;
+    category: string;
+    delivery_time_min: number;
+    delivery_fee: number;
+    address: string;
+  }) =>
+    request<{ restaurant: import('./types').Restaurant }>('/api/merchant/restaurants', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  createMenuItem: (payload: {
+    restaurantId: number;
+    section: string;
+    name: string;
+    description: string;
+    price: number;
+  }) =>
+    request<{ item: import('./types').MenuItem & { restaurant_name: string } }>('/api/merchant/menu', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
 
   toggleMenuItem: (itemId: number) =>
     request<{ is_available: boolean }>(`/api/merchant/menu/${itemId}/toggle`, { method: 'POST' }),
