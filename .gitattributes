@@ -1,0 +1,2 @@
+*.py linguist-detectable=true
+client/android/** linguist-vendored
