@@ -652,24 +652,7 @@ export default function App() {
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {filteredRestaurants.map((r, idx) => {
                 const isFav = favoriteIds.includes(r.id);
-                useEffect(() => {
-    if (showMerchant) {
-      window.history.replaceState(null, '', '/partner');
-    } else if (window.location.pathname === '/partner') {
-      window.history.replaceState(null, '', '/');
-    }
-  }, [showMerchant]);
-
-  if (showMerchant && user?.role === 'merchant') {
-    return (
-      <PartnerDashboard
-        onBackToStorefront={() => setShowMerchant(false)}
-        onCatalogChanged={loadRestaurants}
-      />
-    );
-  }
-
-  return (
+                return (
                   <motion.div
                     key={r.id}
                     initial={{ opacity: 0, y: 16 }}
