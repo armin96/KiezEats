@@ -1,0 +1,14 @@
+services:
+  ubereats:
+    build: .
+    ports:
+      - "3200:3200"
+    environment:
+      - PORT=3200
+      - JWT_SECRET=${JWT_SECRET:-change-me-in-production}
+    volumes:
+      - ubereats_data:/app/server
+    restart: unless-stopped
+
+volumes:
+  ubereats_data:

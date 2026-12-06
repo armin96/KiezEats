@@ -1,0 +1,9 @@
+{
+  "name": "KiezEats",
+  "short_name": "KiezEats",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAF8F5",
+  "theme_color": "#EA580C",
+  "icons": []
+}

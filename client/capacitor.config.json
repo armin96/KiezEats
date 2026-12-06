@@ -1,0 +1,9 @@
+{
+  "appId": "com.kiezeats.app",
+  "appName": "KiezEats",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "http",
+    "cleartext": true
+  }
+}

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Uber Eats</string>
+    <string name="title_activity_main">Uber Eats</string>
+    <string name="package_name">com.ubereats.clone</string>
+    <string name="custom_url_scheme">com.ubereats.clone</string>
+</resources>
