@@ -94,6 +94,7 @@ export interface Order {
   total: number;
   promo_code: string | null;
   notes: string;
+  route_json?: string;
   created_at: string;
   items: OrderItem[];
   restaurant?: {

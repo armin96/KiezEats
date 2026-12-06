@@ -66,6 +66,51 @@ function getSafeUser(userId: number) {
     .get(userId);
 }
 
+const BERLIN_ADDRESS_COORDS: Record<string, [number, number]> = {
+  'Hausotterplatz 4, 13409 Berlin': [52.56964, 13.37499],
+  'Friedrichstraße 110, 10117 Berlin': [52.5234, 13.3879],
+  'Oranienstraße 42, 10969 Berlin': [52.5015, 13.4184],
+  'Kastanienallee 41, 10435 Berlin': [52.5369, 13.4105],
+};
+
+async function fetchStreetRoute(
+  fromLat: number,
+  fromLng: number,
+  toLat: number,
+  toLng: number
+): Promise<[number, number][]> {
+  if (process.env.NODE_ENV !== 'test') {
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 3000);
+      const url = `https://router.project-osrm.org/route/v1/cycling/${fromLng},${fromLat};${toLng},${toLat}?overview=full&geometries=geojson`;
+      const res = await fetch(url, { signal: controller.signal });
+      clearTimeout(timeout);
+      if (res.ok) {
+        const data = (await res.json()) as {
+          routes?: { geometry?: { coordinates?: [number, number][] } }[];
+        };
+        const coords = data.routes?.[0]?.geometry?.coordinates;
+        if (coords && coords.length >= 2) {
+          return coords.map(([lng, lat]) => [lat, lng]);
+        }
+      }
+    } catch {
+      // Fallback below
+    }
+  }
+  // Multi-turn grid fallback (never a single straight diagonal)
+  const midLat = (fromLat + toLat) / 2;
+  const midLng = (fromLng + toLng) / 2;
+  return [
+    [fromLat, fromLng],
+    [midLat, fromLng],
+    [midLat, midLng],
+    [toLat, midLng],
+    [toLat, toLng],
+  ];
+}
+
 // ==========================================
 // AUTH
 // ==========================================
@@ -252,7 +297,7 @@ app.get('/api/orders/:id', requireAuth, (req: AuthenticatedRequest, res) => {
   res.json({ order: enrichOrder(order) });
 });
 
-app.post('/api/orders', requireAuth, (req: AuthenticatedRequest, res) => {
+app.post('/api/orders', requireAuth, async (req: AuthenticatedRequest, res) => {
   const userId = req.user!.userId;
   const { restaurantId, items, deliveryAddress, tip, promoCode, notes, diningMode } = req.body ?? {};
 
@@ -326,17 +371,21 @@ app.post('/api/orders', requireAuth, (req: AuthenticatedRequest, res) => {
   const couriers = ['Lukas M.', 'Sofia K.', 'Jonas B.', 'Mia W.'];
   const courierName = couriers[Math.floor(Math.random() * couriers.length)];
 
+  const resolvedAddress = deliveryAddress ? String(deliveryAddress).trim() : user.default_address;
+  const [destLat, destLng] = BERLIN_ADDRESS_COORDS[resolvedAddress] || [user.default_lat, user.default_lng];
+  const streetRoute = await fetchStreetRoute(restaurant.lat, restaurant.lng, destLat, destLng);
+
   const orderRes = db
     .prepare(
-      `INSERT INTO orders (user_id, restaurant_id, status, delivery_address, delivery_lat, delivery_lng, courier_name, courier_lat, courier_lng, subtotal, delivery_fee, service_fee, tip, discount, total, promo_code, notes)
-       VALUES (?, ?, 'placed', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      `INSERT INTO orders (user_id, restaurant_id, status, delivery_address, delivery_lat, delivery_lng, courier_name, courier_lat, courier_lng, subtotal, delivery_fee, service_fee, tip, discount, total, promo_code, notes, route_json)
+       VALUES (?, ?, 'placed', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     )
     .run(
       userId,
       restaurant.id,
-      deliveryAddress ? String(deliveryAddress).trim() : user.default_address,
-      user.default_lat,
-      user.default_lng,
+      resolvedAddress,
+      destLat,
+      destLng,
       courierName,
       restaurant.lat,
       restaurant.lng,
@@ -347,7 +396,8 @@ app.post('/api/orders', requireAuth, (req: AuthenticatedRequest, res) => {
       discount,
       total,
       normalizedPromo,
-      notes ? String(notes).trim() : ''
+      notes ? String(notes).trim() : '',
+      JSON.stringify(streetRoute)
     );
 
   const orderId = Number(orderRes.lastInsertRowid);
@@ -389,13 +439,27 @@ app.post('/api/orders/:id/advance', requireAuth, (req: AuthenticatedRequest, res
   let nextLat = order.courier_lat;
   let nextLng = order.courier_lng;
 
+  let routePoints: [number, number][] = [];
+  try {
+    routePoints = JSON.parse(order.route_json || '[]');
+  } catch {
+    routePoints = [];
+  }
+
   if (nextStatus === 'picked_up') {
-    // 25% of the way to customer
-    nextLat = order.courier_lat + (order.delivery_lat - order.courier_lat) * 0.35;
-    nextLng = order.courier_lng + (order.delivery_lng - order.courier_lng) * 0.35;
+    if (routePoints.length >= 3) {
+      [nextLat, nextLng] = routePoints[Math.floor(routePoints.length * 0.35)];
+    } else {
+      nextLat = order.courier_lat + (order.delivery_lat - order.courier_lat) * 0.35;
+      nextLng = order.courier_lng + (order.delivery_lng - order.courier_lng) * 0.35;
+    }
   } else if (nextStatus === 'arriving') {
-    nextLat = order.courier_lat + (order.delivery_lat - order.courier_lat) * 0.75;
-    nextLng = order.courier_lng + (order.delivery_lng - order.courier_lng) * 0.75;
+    if (routePoints.length >= 3) {
+      [nextLat, nextLng] = routePoints[Math.floor(routePoints.length * 0.78)];
+    } else {
+      nextLat = order.courier_lat + (order.delivery_lat - order.courier_lat) * 0.75;
+      nextLng = order.courier_lng + (order.delivery_lng - order.courier_lng) * 0.75;
+    }
   } else if (nextStatus === 'delivered') {
     nextLat = order.delivery_lat;
     nextLng = order.delivery_lng;
@@ -432,8 +496,21 @@ app.post('/api/orders/:id/auto-dispatch', requireAuth, (req: AuthenticatedReques
     lng: number;
   };
 
+  let routePoints: [number, number][] = [];
+  try {
+    routePoints = JSON.parse(order.route_json || '[]');
+  } catch {
+    routePoints = [];
+  }
+  if (routePoints.length < 2) {
+    routePoints = [
+      [restaurant.lat, restaurant.lng],
+      [order.delivery_lat, order.delivery_lng],
+    ];
+  }
+
   let step = 0;
-  const totalSteps = 8;
+  const totalSteps = 14;
   const timer = setInterval(() => {
     step += 1;
     const current = db.prepare('SELECT * FROM orders WHERE id = ?').get(orderId) as any;
@@ -450,10 +527,13 @@ app.post('/api/orders/:id/auto-dispatch', requireAuth, (req: AuthenticatedReques
     if (step === 1) {
       nextStatus = 'preparing';
     } else if (step >= 2 && step < totalSteps) {
-      nextStatus = step >= totalSteps - 2 ? 'arriving' : 'picked_up';
+      nextStatus = step >= totalSteps - 3 ? 'arriving' : 'picked_up';
       const progress = (step - 1) / (totalSteps - 1);
-      nextLat = restaurant.lat + (current.delivery_lat - restaurant.lat) * progress;
-      nextLng = restaurant.lng + (current.delivery_lng - restaurant.lng) * progress;
+      const routeIdx = Math.min(
+        routePoints.length - 1,
+        Math.floor(progress * (routePoints.length - 1))
+      );
+      [nextLat, nextLng] = routePoints[routeIdx];
     } else if (step === totalSteps) {
       nextStatus = 'delivered';
       nextLat = current.delivery_lat;
@@ -471,7 +551,7 @@ app.post('/api/orders/:id/auto-dispatch', requireAuth, (req: AuthenticatedReques
       clearInterval(timer);
       activeSimulations.delete(orderId);
     }
-  }, 1800);
+  }, 1400);
 
   res.json({ started: true });
 });

@@ -78,6 +78,7 @@ db.exec(`
     total REAL NOT NULL,
     promo_code TEXT,
     notes TEXT DEFAULT '',
+    route_json TEXT NOT NULL DEFAULT '[]',
     created_at TEXT NOT NULL DEFAULT (datetime('now')),
     updated_at TEXT NOT NULL DEFAULT (datetime('now'))
   );
@@ -109,6 +110,12 @@ db.exec(`
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
   );
 `);
+
+try {
+  db.exec(`ALTER TABLE orders ADD COLUMN route_json TEXT NOT NULL DEFAULT '[]';`);
+} catch {
+  // column already exists
+}
 
 function seedDatabase() {
   const userCount = db.prepare('SELECT COUNT(*) as c FROM users').get() as { c: number };

@@ -80,7 +80,16 @@ export function OrderTrackerModal({ order, onClose, onAdvance, onAutoDispatch, a
       }),
     }).addTo(layer);
 
-    if (order.restaurant) {
+    let streetRoute: [number, number][] = [];
+    try {
+      streetRoute = JSON.parse(order.route_json || '[]');
+    } catch {
+      streetRoute = [];
+    }
+
+    if (streetRoute.length >= 2) {
+      L.polyline(streetRoute, { color: '#EA580C', weight: 4, opacity: 0.85 }).addTo(layer);
+    } else if (order.restaurant) {
       L.polyline(
         [
           [order.restaurant.lat, order.restaurant.lng],
@@ -91,7 +100,7 @@ export function OrderTrackerModal({ order, onClose, onAdvance, onAutoDispatch, a
       ).addTo(layer);
     }
 
-    map.fitBounds(L.latLngBounds(points), { padding: [45, 45] });
+    map.fitBounds(L.latLngBounds(streetRoute.length >= 2 ? streetRoute : points), { padding: [45, 45] });
   }, [order]);
 
   const currentIdx = STEPS.findIndex((s) => s.key === order.status);
