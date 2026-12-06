@@ -5,9 +5,10 @@ services:
       - "3200:3200"
     environment:
       - PORT=3200
+      - DB_PATH=/app/data/ubereats.db
       - JWT_SECRET=${JWT_SECRET:-change-me-in-production}
     volumes:
-      - ubereats_data:/app/server
+      - ubereats_data:/app/data
     restart: unless-stopped
 
 volumes:
