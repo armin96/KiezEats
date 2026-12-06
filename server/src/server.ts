@@ -609,8 +609,12 @@ app.delete('/api/merchant/menu/:itemId', requireAuth, requireMerchant, (req, res
 // Serve built React app
 const clientDist = path.join(__dirname, '..', '..', 'client', 'dist');
 if (fs.existsSync(clientDist)) {
-  app.use(express.static(clientDist));
+  app.use(express.static(clientDist, { index: false }));
+  app.get('/assets/{*splat}', (_req, res) => {
+    res.status(404).end();
+  });
   app.get('/{*splat}', (_req, res) => {
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
     res.sendFile(path.join(clientDist, 'index.html'));
   });
 }

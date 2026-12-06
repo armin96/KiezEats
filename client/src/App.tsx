@@ -71,7 +71,9 @@ export default function App() {
 
   const [cart, setCart] = useState<CartItem[]>([]);
   const [showCart, setShowCart] = useState(false);
-  const [authModalRole, setAuthModalRole] = useState<'customer' | 'merchant' | null>(null);
+  const [authModalRole, setAuthModalRole] = useState<'customer' | 'merchant' | null>(() =>
+    window.location.pathname === '/partner' ? 'merchant' : null
+  );
   const [showOrdersList, setShowOrdersList] = useState(false);
   const [showMerchant, setShowMerchant] = useState(() => window.location.pathname === '/partner');
 
@@ -106,6 +108,7 @@ export default function App() {
         api.getOrders(),
       ]);
       setUser(meRes.user);
+      if (meRes.user.role === 'merchant') setAuthModalRole(null);
       setFavoriteIds(favRes.favoriteIds);
       setOrders(ordRes.orders);
     } catch {
