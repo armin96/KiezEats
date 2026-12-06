@@ -12,7 +12,17 @@ import { requireAuth, requireMerchant, signToken, type AuthenticatedRequest } fr
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export const app = express();
 export const httpServer = http.createServer(app);
-const wss = new WebSocketServer({ server: httpServer, path: '/ws' });
+const wss = new WebSocketServer({ server: httpServer, path: '/ws', perMessageDeflate: false });
+
+wss.on('connection', (ws) => {
+  ws.on('error', (err) => {
+    console.error('WS client error:', err.message);
+  });
+});
+
+wss.on('error', (err) => {
+  console.error('WSS error:', err.message);
+});
 
 function broadcastEvent(event: string, payload: unknown) {
   const message = JSON.stringify({ event, payload });
