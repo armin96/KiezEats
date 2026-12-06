@@ -125,7 +125,7 @@ function seedDatabase() {
   }
 
   const restCount = db.prepare('SELECT COUNT(*) as c FROM restaurants').get() as { c: number };
-  if (restCount.c === 0) {
+  if (restCount.c < 18) {
     const restaurants = [
       {
         name: 'Burgermeister Mitte',
@@ -364,7 +364,178 @@ function seedDatabase() {
         ],
       },
     ];
+  const extraRestaurants = [
+      {
+        name: 'Kreuzberg Smash & Fries',
+        cuisine: 'Burgers • Smash • Shakes',
+        category: 'Burgers',
+        rating: 4.8,
+        review_count: 740,
+        delivery_time_min: 19,
+        delivery_fee: 1.49,
+        min_order: 10,
+        image_url: 'https://images.unsplash.com/photo-1551782450-a2132b4ba21d?auto=format&fit=crop&w=900&q=80',
+        address: 'Kottbusser Damm 19, Berlin',
+        lat: 52.4951,
+        lng: 13.4189,
+        is_featured: 1,
+        items: [
+          ['Popular', 'Double Oklahoma Onion Smash', 'Lacy crispy beef patties, shaved onions, American cheese, pickles', 11.9, 'https://images.unsplash.com/photo-1551782450-a2132b4ba21d?auto=format&fit=crop&w=500&q=80', 1, []],
+          ['Burgers', 'Hot Honey Chicken Burger', 'Buttermilk fried chicken thigh, hot honey glaze, slaw', 11.5, 'https://images.unsplash.com/photo-1606755962773-d324e0a13086?auto=format&fit=crop&w=500&q=80', 1, []],
+          ['Burgers', 'Classic Cheeseburger', 'Single smashed patty, cheddar, ketchup, mustard, pickles', 8.9, 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=500&q=80', 0, []],
+          ['Sides', 'Parmesan Truffle Fries', 'Hand-cut fries, aged parmesan, parsley, garlic aioli', 5.8, 'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=500&q=80', 1, []],
+          ['Shakes', 'Salted Caramel Milkshake', 'Creamy vanilla bean ice cream spun with salted caramel', 5.5, 'https://images.unsplash.com/photo-1572490122747-3968b75cc699?auto=format&fit=crop&w=500&q=80', 0, []],
+        ],
+      },
+      {
+        name: 'Standard Serious Pizza',
+        cuisine: 'Pizza • Sourdough • Italian',
+        category: 'Pizza',
+        rating: 4.8,
+        review_count: 1120,
+        delivery_time_min: 24,
+        delivery_fee: 1.99,
+        min_order: 12,
+        image_url: 'https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=900&q=80',
+        address: 'Templiner Str. 7, Berlin',
+        lat: 52.5324,
+        lng: 13.4041,
+        is_featured: 1,
+        items: [
+          ['Popular', 'Nduja & Burrata', 'Spicy Calabrian nduja, San Marzano tomato, fresh burrata', 16.5, 'https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=500&q=80', 1, []],
+          ['Pizzas', 'Quattro Formaggi', 'Fior di latte, gorgonzola, fontina, parmigiano reggiano', 14.9, 'https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=500&q=80', 1, []],
+          ['Pizzas', 'Marinara Classica (Vegan)', 'San Marzano tomatoes, roasted garlic, wild oregano, EVOO', 10.9, 'https://images.unsplash.com/photo-1595854341625-f33ee10dbf94?auto=format&fit=crop&w=500&q=80', 0, []],
+          ['Pizzas', 'Funghi & Thyme', 'Cremini mushrooms, mozzarella, lemon thyme, black pepper', 14.2, 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=500&q=80', 0, []],
+          ['Drinks', 'Chinotto Craft Soda', 'Classic Italian bitter citrus soda', 3.5, 'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=500&q=80', 0, []],
+        ],
+      },
+      {
+        name: 'Osteria Mitte Pasta Bar',
+        cuisine: 'Italian • Fresh Pasta • Wine',
+        category: 'Pizza',
+        rating: 4.7,
+        review_count: 460,
+        delivery_time_min: 28,
+        delivery_fee: 1.99,
+        min_order: 14,
+        image_url: 'https://images.unsplash.com/photo-1621996346565-e3d64642797e?auto=format&fit=crop&w=900&q=80',
+        address: 'Invalidenstraße 112, Berlin',
+        lat: 52.5305,
+        lng: 13.3832,
+        is_featured: 0,
+        items: [
+          ['Popular', 'Truffle Tagliatelle', 'Fresh egg pasta, black truffle butter, aged parmesan', 16.9, 'https://images.unsplash.com/photo-1621996346565-e3d64642797e?auto=format&fit=crop&w=500&q=80', 1, []],
+          ['Pasta', 'Rigatoni alla Vodka', 'Creamy spiced tomato vodka sauce, basil, chili flakes', 14.5, 'https://images.unsplash.com/photo-1563379926898-05f4575a45d8?auto=format&fit=crop&w=500&q=80', 1, []],
+          ['Pasta', 'Spaghetti Carbonara Romana', 'Guanciale, pecorino romano, black pepper, egg yolk', 14.9, 'https://images.unsplash.com/photo-1612874742237-6526221588e3?auto=format&fit=crop&w=500&q=80', 0, []],
+          ['Desserts', 'Panna Cotta Berry', 'Vanilla bean cream with macerated berries', 6.2, 'https://images.unsplash.com/photo-1571877227200-a0d98ea607e9?auto=format&fit=crop&w=500&q=80', 0, []],
+        ],
+      },
+      {
+        name: 'Dudu31 Sushi & Sashimi',
+        cuisine: 'Sushi • Fusion • Japanese',
+        category: 'Sushi',
+        rating: 4.9,
+        review_count: 830,
+        delivery_time_min: 26,
+        delivery_fee: 2.49,
+        min_order: 15,
+        image_url: 'https://images.unsplash.com/photo-1553621042-f6e147245754?auto=format&fit=crop&w=900&q=80',
+        address: 'Bleibtreustraße 31, Berlin',
+        lat: 52.5021,
+        lng: 13.3204,
+        is_featured: 1,
+        items: [
+          ['Popular', 'Chef Omakase Box (20 pcs)', 'Assorted nigiri, sashimi & signature inside-out rolls', 26.5, 'https://images.unsplash.com/photo-1553621042-f6e147245754?auto=format&fit=crop&w=500&q=80', 1, []],
+          ['Sushi', 'Tuna Tataki Roll (8 pcs)', 'Seared bluefin tuna, avocado, yuzu kosho mayo', 15.9, 'https://images.unsplash.com/photo-1617196034796-73dfa7b1fd56?auto=format&fit=crop&w=500&q=80', 1, []],
+          ['Sushi', 'Vegan Mango Avocado Roll', 'Fresh mango, avocado, cucumber, toasted sesame', 10.9, 'https://images.unsplash.com/photo-1579584425555-c3ce17fd4351?auto=format&fit=crop&w=500&q=80', 0, []],
+          ['Starters', 'Miso Soup & Wakame', 'Silken tofu, wakame seaweed, scallions', 4.5, 'https://images.unsplash.com/photo-1615361200141-f45040f367be?auto=format&fit=crop&w=500&q=80', 0, []],
+        ],
+      },
+      {
+        name: 'Cocolo Ramen X-Berg',
+        cuisine: 'Ramen • Japanese • Izakaya',
+        category: 'Sushi',
+        rating: 4.8,
+        review_count: 950,
+        delivery_time_min: 23,
+        delivery_fee: 1.99,
+        min_order: 12,
+        image_url: 'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=900&q=80',
+        address: 'Paul-Lincke-Ufer 39, Berlin',
+        lat: 52.4958,
+        lng: 13.4285,
+        is_featured: 0,
+        items: [
+          ['Popular', 'Shoyu Ramen', 'Clear chicken & dashi broth, chashu pork, soft egg, menma', 14.5, 'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=500&q=80', 1, []],
+          ['Ramen', 'Vegan Tantanmen', 'Creamy sesame broth, spiced soy mince, pak choi', 14.2, 'https://images.unsplash.com/photo-1591814468924-caf88d1232e1?auto=format&fit=crop&w=500&q=80', 1, []],
+          ['Sides', 'Karaage Fried Chicken', 'Japanese ginger-soy crispy chicken with yuzu mayo', 7.9, 'https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?auto=format&fit=crop&w=500&q=80', 0, []],
+        ],
+      },
+      {
+        name: 'Hummus & Friends Mitte',
+        cuisine: 'Healthy • Middle Eastern • Vegan',
+        category: 'Healthy',
+        rating: 4.8,
+        review_count: 680,
+        delivery_time_min: 19,
+        delivery_fee: 1.29,
+        min_order: 10,
+        image_url: 'https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=900&q=80',
+        address: 'Oranienburger Str. 27, Berlin',
+        lat: 52.5249,
+        lng: 13.3947,
+        is_featured: 0,
+        items: [
+          ['Popular', 'Shakshuka & Warm Pita', 'Poached eggs in spiced tomato pepper sauce with tahini & pita', 12.9, 'https://images.unsplash.com/photo-1590412200988-a436970781fa?auto=format&fit=crop&w=500&q=80', 1, []],
+          ['Bowls', 'Sabich Hummus Plate', 'Creamy hummus, roasted eggplant, boiled egg, amba, pita', 11.9, 'https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=500&q=80', 1, []],
+          ['Sides', 'Crispy Cauliflower & Tahini', 'Roasted cauliflower florets with pomegranate & herbs', 7.5, 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=500&q=80', 0, []],
+        ],
+      },
+      {
+        name: 'Santa Maria Taqueria',
+        cuisine: 'Mexican • Tacos • Margaritas',
+        category: 'Mexican',
+        rating: 4.7,
+        review_count: 590,
+        delivery_time_min: 21,
+        delivery_fee: 1.49,
+        min_order: 10,
+        image_url: 'https://images.unsplash.com/photo-1551504734-5ee1c4a1479b?auto=format&fit=crop&w=900&q=80',
+        address: 'Oranienstraße 170, Berlin',
+        lat: 52.5009,
+        lng: 13.4211,
+        is_featured: 0,
+        items: [
+          ['Popular', 'Chicken Tinga Quesadilla', 'Melted Oaxaca cheese, smoky chipotle chicken, crema', 11.9, 'https://images.unsplash.com/photo-1565299585323-38d6b0865b47?auto=format&fit=crop&w=500&q=80', 1, []],
+          ['Tacos', 'Baja Crispy Fish Tacos (3 pcs)', 'Beer-battered cod, cabbage slaw, chipotle lime crema', 13.9, 'https://images.unsplash.com/photo-1551504734-5ee1c4a1479b?auto=format&fit=crop&w=500&q=80', 1, []],
+          ['Bowls', 'Black Bean Burrito Bowl', 'Cilantro lime rice, black beans, corn salsa, guacamole', 12.5, 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=500&q=80', 0, []],
+        ],
+      },
+      {
+        name: 'Zeit für Brot & Coffee',
+        cuisine: 'Bakery • Cinnamon Rolls • Coffee',
+        category: 'Desserts',
+        rating: 4.9,
+        review_count: 1580,
+        delivery_time_min: 16,
+        delivery_fee: 0.99,
+        min_order: 8,
+        image_url: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=900&q=80',
+        address: 'Alte Schönhauser Str. 4, Berlin',
+        lat: 52.5261,
+        lng: 13.4079,
+        is_featured: 1,
+        items: [
+          ['Popular', 'Classic Cinnamon Schnecke (2 pcs)', 'Warm organic yeast rolls swirled with Ceylon cinnamon', 8.2, 'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=500&q=80', 1, []],
+          ['Bakery', 'White Chocolate Raspberry Roll', 'Soft brioche roll glazed with white chocolate & berries', 4.8, 'https://images.unsplash.com/photo-1551024601-bec78aea704b?auto=format&fit=crop&w=500&q=80', 1, []],
+          ['Coffee', 'Double Cappuccino (Oat)', 'Organic single-origin espresso with steamed oat milk', 4.4, 'https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=500&q=80', 0, []],
+          ['Coffee', 'Matcha Iced Latte', 'Ceremonial Uji matcha over ice with oat milk', 4.9, 'https://images.unsplash.com/photo-1610970881699-44a5587cabec?auto=format&fit=crop&w=500&q=80', 0, []],
+        ],
+      },
+    ];
 
+    const allRestaurants = [...restaurants, ...extraRestaurants];
+    const checkRest = db.prepare('SELECT id FROM restaurants WHERE name = ?');
     const insRest = db.prepare(
       `INSERT INTO restaurants (name, cuisine, category, rating, review_count, delivery_time_min, delivery_fee, min_order, image_url, address, lat, lng, is_featured)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
@@ -374,7 +545,8 @@ function seedDatabase() {
        VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
     );
 
-    for (const r of restaurants) {
+    for (const r of allRestaurants) {
+      if (checkRest.get(r.name)) continue;
       const res = insRest.run(
         r.name,
         r.cuisine,
@@ -405,14 +577,17 @@ function seedDatabase() {
       }
     }
 
-    const insReview = db.prepare(
-      `INSERT INTO reviews (restaurant_id, user_id, author_name, rating, comment) VALUES (?, 1, ?, ?, ?)`
-    );
-    insReview.run(1, 'Lukas S.', 5, 'Best smashed burger in Mitte! Arrived piping hot in 18 minutes.');
-    insReview.run(1, 'Hannah K.', 5, 'Chili cheese fries are unbeatable.');
-    insReview.run(2, 'Marco R.', 5, 'Authentic Neapolitan sourdough crust — tastes just like Naples.');
-    insReview.run(3, 'Yuki T.', 5, 'Super fresh salmon and rich Tonkotsu broth.');
-    insReview.run(4, 'Elena M.', 5, 'Crisp greens and generous avocado portion.');
+    const revCount = db.prepare('SELECT COUNT(*) as c FROM reviews').get() as { c: number };
+    if (revCount.c === 0) {
+      const insReview = db.prepare(
+        `INSERT INTO reviews (restaurant_id, user_id, author_name, rating, comment) VALUES (?, 1, ?, ?, ?)`
+      );
+      insReview.run(1, 'Lukas S.', 5, 'Best smashed burger in Mitte! Arrived piping hot in 18 minutes.');
+      insReview.run(1, 'Hannah K.', 5, 'Chili cheese fries are unbeatable.');
+      insReview.run(2, 'Marco R.', 5, 'Authentic Neapolitan sourdough crust — tastes just like Naples.');
+      insReview.run(3, 'Yuki T.', 5, 'Super fresh salmon and rich Tonkotsu broth.');
+      insReview.run(4, 'Elena M.', 5, 'Crisp greens and generous avocado portion.');
+    }
   }
 }
 

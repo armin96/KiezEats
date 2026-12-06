@@ -36,6 +36,15 @@ import { OrderTrackerModal } from './components/OrderTrackerModal';
 import { PartnerDashboard } from './components/PartnerDashboard';
 import { RestaurantsMap } from './components/RestaurantsMap';
 
+const FALLBACK_FOOD_IMG =
+  'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=800&q=80';
+
+function handleImgError(e: React.SyntheticEvent<HTMLImageElement>) {
+  if (e.currentTarget.src !== FALLBACK_FOOD_IMG) {
+    e.currentTarget.src = FALLBACK_FOOD_IMG;
+  }
+}
+
 const CATEGORIES = [
   { id: 'All', label: 'All', Icon: Utensils },
   { id: 'Burgers', label: 'Burgers', Icon: Beef },
@@ -619,6 +628,7 @@ export default function App() {
                           <img
                             src={r.image_url}
                             alt={r.name}
+                            onError={handleImgError}
                             className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
                           />
                           <span className="absolute top-2.5 left-2.5 rounded-full bg-orange-600 px-2.5 py-0.5 text-[10px] font-extrabold text-white">
@@ -728,6 +738,7 @@ export default function App() {
                       <img
                         src={r.image_url}
                         alt={r.name}
+                        onError={handleImgError}
                         className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
                       />
                       <button
@@ -819,6 +830,7 @@ export default function App() {
                           <img
                             src={item.image_url}
                             alt={item.name}
+                            onError={handleImgError}
                             className="h-24 w-24 shrink-0 rounded-xl bg-zinc-100 object-cover"
                           />
                         </div>
