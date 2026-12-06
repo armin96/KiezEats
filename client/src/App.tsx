@@ -122,36 +122,23 @@ export default function App() {
     loadSession();
   }, [loadSession]);
 
-  // Real-time WebSocket sync for live order tracking
+  // Real-time Server-Sent Events (SSE) sync for live order tracking
   useEffect(() => {
-    const proto = window.location.protocol === 'https:' ? 'wss' : 'ws';
-    const wsUrl = `${proto}://${window.location.host}/ws`;
-    let ws: WebSocket | null = null;
-    let closed = false;
-
-    function connect() {
-      if (closed) return;
-      ws = new WebSocket(wsUrl);
-      ws.onmessage = (ev) => {
-        try {
-          const msg = JSON.parse(ev.data) as { event: string; payload: Order };
-          if (msg.event === 'order:updated' && msg.payload) {
-            setOrders((prev) => prev.map((o) => (o.id === msg.payload.id ? msg.payload : o)));
-            setTrackedOrder((curr) => (curr && curr.id === msg.payload.id ? msg.payload : curr));
-          }
-        } catch {
-          // ignore malformed messages
+    const es = new EventSource('/api/events');
+    es.onmessage = (ev) => {
+      try {
+        const msg = JSON.parse(ev.data) as { event: string; payload?: Order };
+        if (msg.event === 'order:updated' && msg.payload) {
+          const updated = msg.payload;
+          setOrders((prev) => prev.map((o) => (o.id === updated.id ? updated : o)));
+          setTrackedOrder((curr) => (curr && curr.id === updated.id ? updated : curr));
         }
-      };
-      ws.onclose = () => {
-        if (!closed) setTimeout(connect, 3000);
-      };
-    }
-
-    connect();
+      } catch {
+        // ignore malformed messages
+      }
+    };
     return () => {
-      closed = true;
-      ws?.close();
+      es.close();
     };
   }, []);
 

@@ -1,34 +1,25 @@
-import express from 'express';
+import express, { type Response as ExpressResponse } from 'express';
 import cors from 'cors';
 import bcrypt from 'bcryptjs';
 import http from 'node:http';
 import path from 'node:path';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { WebSocketServer, WebSocket } from 'ws';
 import { db } from './db.js';
 import { requireAuth, requireMerchant, signToken, type AuthenticatedRequest } from './auth.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export const app = express();
 export const httpServer = http.createServer(app);
-const wss = new WebSocketServer({ server: httpServer, path: '/ws', perMessageDeflate: false });
-
-wss.on('connection', (ws) => {
-  ws.on('error', (err) => {
-    console.error('WS client error:', err.message);
-  });
-});
-
-wss.on('error', (err) => {
-  console.error('WSS error:', err.message);
-});
+const sseClients = new Set<ExpressResponse>();
 
 function broadcastEvent(event: string, payload: unknown) {
-  const message = JSON.stringify({ event, payload });
-  for (const client of wss.clients) {
-    if (client.readyState === WebSocket.OPEN) {
-      client.send(message);
+  const data = `data: ${JSON.stringify({ event, payload })}\n\n`;
+  for (const client of sseClients) {
+    try {
+      client.write(data);
+    } catch {
+      sseClients.delete(client);
     }
   }
 }
@@ -40,6 +31,30 @@ app.use(express.json());
 
 app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok', service: 'kiezeats', timestamp: new Date().toISOString() });
+});
+
+app.get('/api/events', (req, res) => {
+  res.setHeader('Content-Type', 'text/event-stream');
+  res.setHeader('Cache-Control', 'no-cache');
+  res.setHeader('Connection', 'keep-alive');
+  res.setHeader('X-Accel-Buffering', 'no');
+  res.flushHeaders?.();
+  res.write(`data: ${JSON.stringify({ event: 'connected' })}\n\n`);
+
+  sseClients.add(res);
+  const keepAlive = setInterval(() => {
+    try {
+      res.write(': ping\n\n');
+    } catch {
+      clearInterval(keepAlive);
+      sseClients.delete(res);
+    }
+  }, 25000);
+
+  req.on('close', () => {
+    clearInterval(keepAlive);
+    sseClients.delete(res);
+  });
 });
 
 function getSafeUser(userId: number) {
