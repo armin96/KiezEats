@@ -16,13 +16,17 @@ jobs:
         with:
           node-version: '24'
 
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
       - name: Install dependencies
         run: |
-          npm --prefix server ci
           npm --prefix client ci
+          pip install -r server/requirements.txt
 
-      - name: Type-check & Build
-        run: npm run build
+      - name: Type-check & Build Client
+        run: npm --prefix client run build
 
-      - name: Run API integration tests
-        run: npm test
+      - name: Run Python API integration tests
+        run: cd server && python -m pytest -v

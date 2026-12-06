@@ -13,35 +13,36 @@
 
 ---
 
-A production-structured, full-stack food delivery & courier dispatch platform built for Berlin neighborhoods with **React 19, TypeScript, Tailwind CSS, Framer Motion, Leaflet (OpenStreetMap), Node.js, Express, WebSockets (`ws`), SQLite (`node:sqlite`), Docker, and Capacitor (Android)**.
+A production-structured, full-stack food delivery & courier dispatch platform built for Berlin neighborhoods with **Python (FastAPI), SQLite (WAL), React 19, TypeScript, Tailwind CSS, Framer Motion, Leaflet (OpenStreetMap), Docker, and Capacitor (Android)**.
 
 ## Key Engineering Highlights
 
-- **Real-Time Order & Courier Tracking (`/ws`)**: WebSocket server broadcasts order creation and live courier movement (`placed → preparing → picked_up → arriving → delivered`) to connected customer clients in real time, updating the OpenStreetMap route and courier marker smoothly without polling.
-- **Role-Based Access Control & JWT Auth**: Separate `customer` and `merchant` roles with bcrypt password hashing and middleware-enforced authorization.
+- **Python FastAPI Backend (`server/app/`)**: Async REST API with Pydantic/FastAPI, Server-Sent Events (`/api/events`) for real-time order & courier dispatch updates, OSRM cycling route integration, and WAL-mode SQLite persistence.
+- **Role-Based Access Control & JWT Auth**: Separate `customer` and `merchant` roles with `bcrypt` password hashing and `PyJWT` authorization dependencies.
 - **Merchant / Partner Operations**: Restaurant partners can manage live incoming orders, advance kitchen/delivery states, and toggle menu item availability (`In Stock` / `Sold Out`).
 - **Checkout, Delivery/Pickup & Reviews**: Server-side price calculation with customizable item modifiers, Delivery vs. Self-Pickup modes, promo codes (`KIEZ10`, `FREEDEL`, `EATS5`), and a persistent customer review & rating engine.
 - **Mobile-Ready + Android Capacitor**: Responsive mobile-first bottom navigation, PWA manifest, and Capacitor Android project under `client/android`.
-- **Automated Testing & CI/CD**: Integration test suite using `node:test` + GitHub Actions CI + multi-stage `Dockerfile` and `docker-compose.yml`.
+- **Automated Testing & CI/CD**: Integration test suite using `pytest` + FastAPI `TestClient`, GitHub Actions CI, and multi-stage `Dockerfile` + `docker-compose.yml`.
 
 ## Tech Stack
 
+- **Backend:** Python 3.12, FastAPI, Uvicorn, SQLite3 (WAL mode), PyJWT, bcrypt, httpx
 - **Frontend:** React 19, TypeScript, Vite, Tailwind CSS v4, Framer Motion, Leaflet (OpenStreetMap), Lucide Icons
-- **Backend:** Node.js 24, Express 5, WebSockets (`ws`), `node:sqlite` (WAL mode), JWT, bcryptjs
 - **Mobile:** Capacitor 7 (Android)
-- **DevOps & QA:** Docker, Docker Compose, GitHub Actions CI, `node:test`
+- **DevOps & QA:** Docker, Docker Compose, GitHub Actions CI, `pytest`
 
 ## Quick Start (Local)
 
 ```bash
-# Install dependencies
-npm --prefix server install
+# Install backend & frontend dependencies
+python3 -m venv server/.venv
+server/.venv/bin/pip install -r server/requirements.txt
 npm --prefix client install
 
-# Run automated API tests
+# Run automated Python API tests
 npm test
 
-# Build frontend & backend
+# Build frontend
 npm run build
 
 # Start production server on http://localhost:3200
