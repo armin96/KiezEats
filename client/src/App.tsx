@@ -33,7 +33,7 @@ import { AuthModal } from './components/AuthModal';
 import { ItemModal } from './components/ItemModal';
 import { CartDrawer } from './components/CartDrawer';
 import { OrderTrackerModal } from './components/OrderTrackerModal';
-import { MerchantModal } from './components/MerchantModal';
+import { PartnerDashboard } from './components/PartnerDashboard';
 import { RestaurantsMap } from './components/RestaurantsMap';
 
 const CATEGORIES = [
@@ -73,7 +73,7 @@ export default function App() {
   const [showCart, setShowCart] = useState(false);
   const [authModalRole, setAuthModalRole] = useState<'customer' | 'merchant' | null>(null);
   const [showOrdersList, setShowOrdersList] = useState(false);
-  const [showMerchant, setShowMerchant] = useState(false);
+  const [showMerchant, setShowMerchant] = useState(() => window.location.pathname === '/partner');
 
   const [orders, setOrders] = useState<Order[]>([]);
   const [trackedOrder, setTrackedOrder] = useState<Order | null>(null);
@@ -298,6 +298,23 @@ export default function App() {
     notify(`Opened ${rest.name} — tap items to reorder`);
   }
   const sections = Array.from(new Set(menu.map((m) => m.section)));
+
+  useEffect(() => {
+    if (showMerchant) {
+      window.history.replaceState(null, '', '/partner');
+    } else if (window.location.pathname === '/partner') {
+      window.history.replaceState(null, '', '/');
+    }
+  }, [showMerchant]);
+
+  if (showMerchant && user?.role === 'merchant') {
+    return (
+      <PartnerDashboard
+        onBackToStorefront={() => setShowMerchant(false)}
+        onCatalogChanged={loadRestaurants}
+      />
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[#FAF8F5] pb-20 text-stone-900 sm:pb-10">
@@ -632,7 +649,24 @@ export default function App() {
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {filteredRestaurants.map((r, idx) => {
                 const isFav = favoriteIds.includes(r.id);
-                return (
+                useEffect(() => {
+    if (showMerchant) {
+      window.history.replaceState(null, '', '/partner');
+    } else if (window.location.pathname === '/partner') {
+      window.history.replaceState(null, '', '/');
+    }
+  }, [showMerchant]);
+
+  if (showMerchant && user?.role === 'merchant') {
+    return (
+      <PartnerDashboard
+        onBackToStorefront={() => setShowMerchant(false)}
+        onCatalogChanged={loadRestaurants}
+      />
+    );
+  }
+
+  return (
                   <motion.div
                     key={r.id}
                     initial={{ opacity: 0, y: 16 }}
@@ -895,9 +929,7 @@ export default function App() {
         )}
       </AnimatePresence>
 
-      {showMerchant && (
-        <MerchantModal onClose={() => setShowMerchant(false)} onCatalogChanged={loadRestaurants} />
-      )}
+
 
       {showOrdersList && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">

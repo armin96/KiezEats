@@ -578,6 +578,34 @@ app.post('/api/merchant/menu/:itemId/toggle', requireAuth, requireMerchant, (req
   res.json({ is_available: Boolean(next) });
 });
 
+app.patch('/api/merchant/menu/:itemId', requireAuth, requireMerchant, (req, res) => {
+  const itemId = Number(req.params.itemId);
+  const { price, name } = req.body ?? {};
+  const existing = db.prepare('SELECT id FROM menu_items WHERE id = ?').get(itemId);
+  if (!existing) {
+    res.status(404).json({ error: 'Item not found' });
+    return;
+  }
+  if (typeof price === 'number' && price > 0) {
+    db.prepare('UPDATE menu_items SET price = ? WHERE id = ?').run(Number(price.toFixed(2)), itemId);
+  }
+  if (typeof name === 'string' && name.trim()) {
+    db.prepare('UPDATE menu_items SET name = ? WHERE id = ?').run(name.trim(), itemId);
+  }
+  const updated = db
+    .prepare(
+      `SELECT m.*, r.name as restaurant_name FROM menu_items m JOIN restaurants r ON r.id = m.restaurant_id WHERE m.id = ?`
+    )
+    .get(itemId);
+  res.json({ item: updated });
+});
+
+app.delete('/api/merchant/menu/:itemId', requireAuth, requireMerchant, (req, res) => {
+  const itemId = Number(req.params.itemId);
+  db.prepare('DELETE FROM menu_items WHERE id = ?').run(itemId);
+  res.json({ ok: true });
+});
+
 // Serve built React app
 const clientDist = path.join(__dirname, '..', '..', 'client', 'dist');
 if (fs.existsSync(clientDist)) {

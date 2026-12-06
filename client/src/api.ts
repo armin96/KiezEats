@@ -124,4 +124,13 @@ export const api = {
 
   toggleMenuItem: (itemId: number) =>
     request<{ is_available: boolean }>(`/api/merchant/menu/${itemId}/toggle`, { method: 'POST' }),
+
+  updateMenuItem: (itemId: number, payload: { price?: number; name?: string }) =>
+    request<{ item: import('./types').MenuItem & { restaurant_name: string } }>(`/api/merchant/menu/${itemId}`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    }),
+
+  deleteMenuItem: (itemId: number) =>
+    request<{ ok: boolean }>(`/api/merchant/menu/${itemId}`, { method: 'DELETE' }),
 };
