@@ -517,6 +517,59 @@ export default function App() {
               ))}
             </div>
 
+            {/* Promotional Offers Strip */}
+            <div className="no-scrollbar mb-6 flex gap-4 overflow-x-auto pb-1">
+              {[
+                {
+                  title: '€10 off your first order',
+                  subtitle: 'Use code KIEZ10 at checkout',
+                  code: 'KIEZ10',
+                  img: 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=600&q=80',
+                  filterCat: 'All',
+                },
+                {
+                  title: '€0 delivery on fresh bowls',
+                  subtitle: 'Use code FREEDEL · Green & Grain',
+                  code: 'FREEDEL',
+                  img: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=600&q=80',
+                  filterCat: 'Healthy',
+                },
+                {
+                  title: 'Late-night Berlin Döner & Burgers',
+                  subtitle: 'Hot & crispy in under 25 min',
+                  code: 'EATS5',
+                  img: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=600&q=80',
+                  filterCat: 'Burgers',
+                },
+              ].map((promo) => (
+                <div
+                  key={promo.title}
+                  onClick={() => {
+                    setCategory(promo.filterCat);
+                    navigator.clipboard?.writeText(promo.code).catch(() => {});
+                    notify(`Promo code ${promo.code} copied!`);
+                  }}
+                  className="group relative flex h-32 w-80 shrink-0 cursor-pointer overflow-hidden rounded-2xl border border-stone-200 bg-stone-900 text-white shadow-sm sm:w-96"
+                >
+                  <img
+                    src={promo.img}
+                    alt={promo.title}
+                    className="absolute inset-0 h-full w-full object-cover opacity-55 transition duration-300 group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-r from-stone-950/90 via-stone-950/55 to-transparent" />
+                  <div className="relative flex flex-col justify-between p-4">
+                    <span className="w-fit rounded-md bg-orange-600 px-2 py-0.5 text-[10px] font-extrabold tracking-wide uppercase">
+                      {promo.code}
+                    </span>
+                    <div>
+                      <div className="text-sm font-extrabold">{promo.title}</div>
+                      <div className="text-xs text-stone-200">{promo.subtitle}</div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
             {/* Sort & Rich Filter Pills */}
             <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2">
