@@ -549,6 +549,27 @@ export default function App() {
                   img: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=600&q=80',
                   filterCat: 'Burgers',
                 },
+                {
+                  title: 'Sourdough Pizza Night',
+                  subtitle: 'Wood-fired in Neukölln & Mitte',
+                  code: 'KIEZ10',
+                  img: 'https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=600&q=80',
+                  filterCat: 'Pizza',
+                },
+                {
+                  title: 'Fresh Sushi & Ramen',
+                  subtitle: 'Save €5 with code EATS5',
+                  code: 'EATS5',
+                  img: 'https://images.unsplash.com/photo-1579871494447-9811cf80d66c?auto=format&fit=crop&w=600&q=80',
+                  filterCat: 'Sushi',
+                },
+                {
+                  title: 'Artisan Donuts & Oat Coffee',
+                  subtitle: 'Delivered in 15 min · Free with FREEDEL',
+                  code: 'FREEDEL',
+                  img: 'https://images.unsplash.com/photo-1551024601-bec78aea704b?auto=format&fit=crop&w=600&q=80',
+                  filterCat: 'Desserts',
+                },
               ].map((promo) => (
                 <div
                   key={promo.title}
@@ -557,7 +578,7 @@ export default function App() {
                     navigator.clipboard?.writeText(promo.code).catch(() => {});
                     notify(`Promo code ${promo.code} copied!`);
                   }}
-                  className="group relative flex h-32 w-80 shrink-0 cursor-pointer overflow-hidden rounded-2xl border border-stone-200 bg-stone-900 text-white shadow-sm sm:w-96"
+                  className="group relative flex h-32 w-72 shrink-0 cursor-pointer overflow-hidden rounded-2xl border border-stone-200 bg-stone-900 text-white shadow-sm sm:w-84"
                 >
                   <img
                     src={promo.img}
@@ -577,6 +598,47 @@ export default function App() {
                 </div>
               ))}
             </div>
+
+            {/* Featured Spotlight Row */}
+            {category === 'All' && !search && restaurants.some((r) => r.is_featured) && (
+              <div className="mb-7">
+                <div className="mb-3 flex items-center justify-between">
+                  <h2 className="text-lg font-black tracking-tight text-stone-900">Featured in Berlin</h2>
+                  <span className="text-xs font-semibold text-stone-500">Top-rated neighborhood picks</span>
+                </div>
+                <div className="no-scrollbar flex gap-4 overflow-x-auto pb-2">
+                  {restaurants
+                    .filter((r) => r.is_featured)
+                    .map((r) => (
+                      <div
+                        key={`feat-${r.id}`}
+                        onClick={() => openRestaurant(r)}
+                        className="group w-64 shrink-0 cursor-pointer overflow-hidden rounded-2xl border border-stone-200 bg-white transition hover:shadow-md"
+                      >
+                        <div className="relative h-32 w-full overflow-hidden bg-stone-100">
+                          <img
+                            src={r.image_url}
+                            alt={r.name}
+                            className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                          />
+                          <span className="absolute top-2.5 left-2.5 rounded-full bg-orange-600 px-2.5 py-0.5 text-[10px] font-extrabold text-white">
+                            Featured
+                          </span>
+                        </div>
+                        <div className="p-3">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="truncate text-sm font-extrabold text-stone-900">{r.name}</span>
+                            <span className="text-xs font-bold text-stone-800">★ {r.rating.toFixed(1)}</span>
+                          </div>
+                          <div className="mt-0.5 text-xs text-stone-500">
+                            {r.delivery_time_min} min • €{r.delivery_fee.toFixed(2)} delivery
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                </div>
+              </div>
+            )}
 
             {/* Sort & Rich Filter Pills */}
             <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
